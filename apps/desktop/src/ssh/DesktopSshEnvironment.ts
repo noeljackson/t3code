@@ -7,6 +7,7 @@ import type {
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
 import * as NetService from "@t3tools/shared/Net";
 import * as SshAuth from "@t3tools/ssh/auth";
+import { discoverCodewireSshHosts } from "@t3tools/ssh/codewire";
 import { resolveSshTarget } from "@t3tools/ssh/command";
 import { discoverSshHosts } from "@t3tools/ssh/config";
 import {
@@ -122,9 +123,25 @@ export const readOrCreateLauncherId = Effect.fn("desktop.ssh.readOrCreateLaunche
   Effect.orElseSucceed(() => null),
 );
 
-function discoverDesktopSshHostsEffect(input?: { readonly homeDir?: string }) {
-  return discoverSshHosts(input ?? {});
-}
+const discoverDesktopSshHostsEffect = Effect.fn("desktop.ssh.discoverHosts")(function* (input?: {
+  readonly homeDir?: string;
+}) {
+  const [sshHosts, codewireHosts] = yield* Effect.all(
+    [discoverSshHosts(input ?? {}), discoverCodewireSshHosts(input)],
+    { concurrency: "unbounded" },
+  );
+  if (codewireHosts.length === 0) {
+    return sshHosts;
+  }
+  const seenAliases = new Set(sshHosts.map((host) => host.alias));
+  const merged = [...sshHosts];
+  for (const host of codewireHosts) {
+    if (!seenAliases.has(host.alias)) {
+      merged.push(host);
+    }
+  }
+  return merged.toSorted((left, right) => left.alias.localeCompare(right.alias));
+});
 
 const isSshPasswordPromptError = Schema.is(SshPasswordPromptError);
 

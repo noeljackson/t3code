@@ -71,6 +71,15 @@ In the desktop app, open **Settings → Environments → Add environment → SSH
 - Revoke unused SSH sessions in **Settings → Sharing & access** or `t3 auth session revoke <id>`.
 - If you open the T3 Code app on the host itself while a server started over SSH uses the host's default T3 home, the app stops that server and uses the home, and the SSH environment reconnects to the app's server. This interrupts work running on that server. A server from a newer T3 Code version is left running, and the app explains how to stop it.
 
+### Codewire sandboxes
+
+[Codewire](https://codewire.sh) cloud sandboxes and local VMs work directly with desktop-managed SSH once `cw setup ssh` has added its managed `~/.ssh/config` block (`cw-cloud-*` and `cw-local-*`):
+
+1. Create a running sandbox or local VM with your credential profile (`cw create --cloud --name my-app --profile work`).
+2. Open **Settings → Environments → Add environment → SSH** in the desktop app. Running Codewire sandboxes appear automatically in the host picker (or enter `cw-cloud-<name>` / `cw-local-<name>`).
+
+For unattended or mobile access over T3 Connect, install the background service inside the sandbox (`curl -fsSL https://t3.codes/install.sh | sh && t3 service install && t3 connect --for you@example.com`).
+
 ## Browser on a remote environment
 
 Browser tabs belong to the host environment so you and your agents share them from any device.

@@ -7,6 +7,10 @@
       "types": "./src/auth.ts",
       "import": "./src/auth.ts"
     },
+    "./codewire": {
+      "types": "./src/codewire.ts",
+      "import": "./src/codewire.ts"
+    },
     "./command": {
       "types": "./src/command.ts",
       "import": "./src/command.ts"

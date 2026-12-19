@@ -415,8 +415,12 @@ export const DesktopSshEnvironmentTargetSchema = Schema.Struct({
 });
 export type DesktopSshEnvironmentTarget = typeof DesktopSshEnvironmentTargetSchema.Type;
 
-export type DesktopSshHostSource = "ssh-config" | "known-hosts";
-export const DesktopSshHostSourceSchema = Schema.Literals(["ssh-config", "known-hosts"]);
+export type DesktopSshHostSource = "ssh-config" | "known-hosts" | "codewire";
+export const DesktopSshHostSourceSchema = Schema.Literals([
+  "ssh-config",
+  "known-hosts",
+  "codewire",
+]);
 
 export interface DesktopDiscoveredSshHost extends DesktopSshEnvironmentTarget {
   source: DesktopSshHostSource;
